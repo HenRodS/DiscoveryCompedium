@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Discovery Compendium - Bestiário Interativo de RPG de Mesa integrado à Open5e API">
+  <title>Discovery Compendium — Bestiário Arcano Interativo</title>
+
+  <!-- Favicon Temático (SVG Dragão/Runa) -->
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐉</text></svg>">
+
+  <!-- Folha de Estilos Principal -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- ====================================================================
+         Cabeçalho Principal
+         ==================================================================== -->
+    <header class="main-header" role="banner">
+      <div class="header-inner">
+        <div class="brand-title-group">
+          <span class="brand-crest" aria-hidden="true">📜</span>
+          <div>
+            <h1 class="main-title">Discovery Compendium</h1>
+            <p class="subtitle">Bestiário Interativo de RPG de Mesa • D&D 5e</p>
+          </div>
+        </div>
+
+        <!-- Controles Globais -->
+        <div class="header-controls">
+          <button id="btn-reset-compendium" class="btn btn-outline btn-sm"
+            title="Resetar estado do compêndio">
+            🔄 Resetar Compêndio
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         Navegação em Abas (Tabs do Compêndio)
+         ==================================================================== -->
+    <nav class="nav-tabs-wrapper" role="tablist" aria-label="Navegação do Compêndio">
+      <button class="nav-tab active" data-tab="compendium" role="tab" aria-selected="true">
+        📜 Compêndio Geral (Desafios)
+      </button>
+      <button class="nav-tab" data-tab="investigation" role="tab" aria-selected="false">
+        🔍 Mesa de Investigação (Descoberta)
+      </button>
+      <button class="nav-tab" data-tab="encyclopedia" role="tab" aria-selected="false">
+        📖 Catalogados
+      </button>
+    </nav>
+
+    <!-- Indicador de Carregamento Assíncrono -->
+    <div id="loading-indicator" class="loading-container hidden" aria-live="polite">
+      <div class="arcane-spinner"></div>
+      <p class="loading-text">Consultando os registros da Open5e API...</p>
+    </div>
+
+    <main>
+      <!-- ================================================================
+           SEÇÃO 1: Compêndio Bloqueado (Funcionalidade 1)
+           - ADICIONAR MONSTRO NOVO VALIDADO PELA API
+           - NOME DO MONSTRO APARECE, RESTO BLOQUEADO
+           ================================================================ -->
+      <section id="section-compendium" class="compendium-section">
+
+        <!-- Painel de Convocação: Adicionar Monstro Novo com Validação na API -->
+        <div class="parchment-box add-monster-panel">
+          <div class="add-monster-header">
+            <span class="panel-icon">➕</span>
+            <div>
+              <h3 class="panel-section-title" style="margin-bottom: 0.2rem; border-bottom: none;">Adicionar
+                Nova Criatura ao Compêndio</h3>
+              <p class="panel-subtitle">
+                Digite o nome de um monstro para validá-lo na <strong>Open5e API</strong>. Se o nome for
+                válido, ele será adicionado ao compêndio como <strong>bloqueado</strong> para ser desvendado!
+              </p>
+            </div>
+          </div>
+
+          <form id="form-add-monster" class="add-monster-form">
+            <div class="add-monster-input-row">
+              <input type="text" id="input-add-monster-name" class="form-control"
+                placeholder="Digite o nome do monstro (ex: Goblin, Skeleton, Young Red Dragon, Mimic, Aboleth, Wolf, Orc...)"
+                required autocomplete="off" />
+              <button type="submit" id="btn-submit-add-monster" class="btn btn-primary">
+                ⚡ Validar na API & Adicionar Bloqueado
+              </button>
+            </div>
+            <div id="add-monster-feedback" class="add-monster-feedback hidden"></div>
+          </form>
+        </div>
+
+        <!-- Barra de Filtros e Busca -->
+        <div class="filters-toolbar">
+          <div class="search-box">
+            <input type="search" id="search-input" class="form-control"
+              placeholder="🔍 Buscar criatura por nome ou categoria..." aria-label="Buscar criatura" />
+          </div>
+
+          <div class="filter-selects-group">
+            <select id="filter-status" class="form-control" aria-label="Filtrar por status">
+              <option value="all">Todos os Registros</option>
+              <option value="locked">🔒 Apenas Bloqueados</option>
+              <option value="discovered">✨ Apenas Catalogados</option>
+            </select>
+
+            <select id="filter-type" class="form-control" aria-label="Filtrar por tipo">
+              <option value="all">Todos os Tipos</option>
+            </select>
+
+            <select id="sort-by" class="form-control" aria-label="Ordenar por">
+              <option value="cr-asc">Perigo: Menor ND → Maior ND</option>
+              <option value="cr-desc">Perigo: Maior ND → Menor ND</option>
+              <option value="name-asc">Nome Alfabético (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Grade Dinâmica de Criaturas (Nome visível, restante bloqueado) -->
+        <div id="compendium-grid" class="compendium-grid">
+          <!-- Cards gerados via manipulação do DOM -->
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SEÇÃO 2: Mesa de Investigação (Funcionalidade 2)
+           - O USUÁRIO DIGITA O PORTE, TIPO E ALINHAMENTO
+           ================================================================ -->
+      <section id="section-investigation" class="investigation-section hidden">
+        <div id="investigation-container">
+          <!-- Renderizado dinamicamente pelo DomRenderer -->
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SEÇÃO 3: Catalogados (Funcionalidade 3)
+           - FICHAS COMPLETAS DESBLOQUEADAS
+           ================================================================ -->
+      <section id="section-encyclopedia" class="encyclopedia-section hidden">
+        <div class="encyclopedia-header-box parchment-box mb-3">
+          <h2 class="panel-section-title">📖 Catalogados</h2>
+          <p>
+            Consulte as fichas técnicas completas de cada criatura cujos segredos já foram desvendados.
+          </p>
+        </div>
+        <div id="encyclopedia-container" class="mt-2">
+          <!-- Renderizado dinamicamente -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="main-footer" role="contentinfo">
+      <p class="footer-credits">
+        <strong>Discovery Compendium</strong> • Bestiário Interativo de RPG de Mesa • Integrado à <em>Open5e
+          API</em> (D&D 5e SRD)
+      </p>
+      <p class="footer-sub">
+        Desenvolvido com JavaScript Puro (ES6+), Orientação a Objetos e DOM Dinâmico.
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- Script Principal como Módulo ES6 -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

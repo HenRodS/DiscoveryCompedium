@@ -1,0 +1,20 @@
+{
+  "name": "discovery-compendium",
+  "version": "1.0.0",
+  "description": "Bestiário Interativo de RPG de Mesa com D&D 5e e Open5e API",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "rpg",
+    "dnd",
+    "dnd5e",
+    "open5e",
+    "bestiary",
+    "javascript"
+  ],
+  "author": "",
+  "license": "MIT"
+}
+
